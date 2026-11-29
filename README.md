@@ -2,25 +2,27 @@
 
 When a player dies, their items and XP go into a grave marked by a lantern, locked to them, until they come back for it. For Paper 26.1 and up.
 
-**Status:** early, version 0.3.1, for Posse 0.11.0. 0.3.1 was checked on 2026-11-26 with this repo's `names`, `rules` and `basic` suites on Paper 26.1.2, 26.2 and 26.3, where `names` uses a stand-in for Posse; the other suites weren't rerun. The real Posse was last run against 0.3.0, with its own live suite (103/103 on each version). Every test below passed with bots on fresh throwaway Paper servers. No real player has used it yet, and nobody has looked at the lantern in a real game client: whether it's easy to spot by day and by night, and whether collecting feels clear, are still unknown. See [Testing](#testing).
+**Status:** early, version 0.4.0, for Posse 0.11.0. 0.4.0 adds the post and sparkles, and was checked on 2026-11-29 with the `post`, `basic`, `rules`, `hazards` and `crash` suites on Paper 26.3 only. 0.3.1 was checked on 2026-11-26 with the `names`, `rules` and `basic` suites on Paper 26.1.2, 26.2 and 26.3, where `names` uses a stand-in for Posse. The real Posse was last run against 0.3.0, with its own live suite (103/103 on each version). Every test below passed with bots on fresh throwaway Paper servers. No real player has used it yet, and nobody has looked at the lantern, its post or its sparkles in a real game client: whether it's easy to spot by day and by night, and whether collecting feels clear, are still unknown. See [Testing](#testing).
 
 ## What it does
 
 - **Nothing drops.** On death, everything that would have dropped goes into a grave: inventory, armor and off hand, anything else in the drops, and items left on the cursor or in the input slots of a screen that was open, such as the crafting grid, a crafting table, an anvil or a smithing table. So does all of the player's XP. 0.1.0 dropped those cursor and screen items on the ground; 0.1.1 fixes that. Of the screens, the crafting grid and the anvil are bot-tested; the others use the same code.
 - **Everything comes back exactly.** Enchantments, names, damage, shulker box and bundle contents, trims and maps are all kept. Right-click the lantern and each item goes back to the slot it came from if that slot is free, or to a free slot if not. Whatever doesn't fit stays in the grave. Nothing is ever dropped on the ground.
 - **Graves never disappear, and only the owner can open one.** Other players can't open, collect, break or drain it with hoppers. The owner can let a friend collect a grave with `/grave trust`.
-- **Safe from the world.** The items aren't in the world at all. They're in a file in the plugin folder, so explosions, lava, fire, water, pistons, sand, `/kill` and WorldEdit can't reach them. If the lantern is damaged or removed, it comes back within a second.
+- **Safe from the world.** The lantern and its post are display entities, not blocks, so nobody can break, burn, push, ride or pick them up, and nothing is left behind when the grave is emptied. The items aren't in the world at all. They're in a file in the plugin folder, so explosions, lava, fire, water, pistons, sand, `/kill` and WorldEdit can't reach them. If the lantern is damaged or removed, it comes back within a second.
 - **A safe place for the lantern.** After a death in lava or the void, the grave goes on the last solid ground the player stood on, in any dimension. If they hadn't stood anywhere in that world, it goes on solid ground at the world spawn.
 - **Easy to find.**
   - The death screen says where the grave is.
+  - The lantern stands on a dark wooden post, about chest high. In a one-block-high crawl space there's no room, so it sits low with no post.
   - The lantern really glows: an invisible light block goes in the spot, but only if it's empty air.
+  - A few faint teal sparkles drift around it, about one a second, seen only by players within 24 blocks.
   - The owner and their friends see a gold outline through walls.
   - Within 100 blocks, the action bar says how far the grave is and which way, in words: "Your grave: 23 blocks northeast, 4 down".
   - The recovery compass points at the newest grave, and so does BlueMapMini's death marker if BlueMapMini is installed.
 - **Inventory groups respected.** With Multiverse-Inventories, a grave pays out only in the inventory group it came from. For 3 seconds after joining or changing world or game mode, collecting waits, so an inventory swap can finish first.
 - **Crash-safe.** A grave file is written in full and flushed before it replaces the old one, with a checksum on the last line. If the server dies partway through a death or a collection, the player's own save decides which way it goes on their next join, so nothing is lost or copied. A damaged grave file is reported loudly, copied, and never overwritten or removed.
 
-It changes no blocks except that optional light block, and it uses no NMS.
+It changes no blocks except that optional light block, and it uses no NMS. The post is a display entity too.
 
 ### Left as vanilla
 
@@ -32,7 +34,7 @@ It changes no blocks except that optional light block, and it uses no NMS.
 ## Install
 
 1. Use Paper 26.1.2 or later, on Java 25.
-2. Put `LanternGraves-0.3.1.jar` in `plugins/` and restart.
+2. Put `LanternGraves-0.4.0.jar` in `plugins/` and restart.
 3. If AngelChest or another grave plugin is installed, remove it. Two grave plugins would both try to take the drops.
 4. Optional: Multiverse-Inventories 5 for per-group graves, and BlueMapMini to see the grave on the minimap.
 
@@ -70,6 +72,8 @@ Admins can't open other players' graves. A friend who collects a grave gets the 
 | --- | --- | --- |
 | `marker.light` | `true` | The invisible light block at the lantern. Only placed in empty air, and removed when the grave is emptied. `false` changes no blocks at all. |
 | `marker.light-level` | `12` | 1 to 15. |
+| `marker.post` | `true` | The post under the lantern. `false` gives the low lantern of 0.3 everywhere. |
+| `marker.sparkle` | `true` | The faint sparkles around the lantern. They carry no name and reach only players within 24 blocks, who can already see the lantern. |
 | `marker.label` | `true` | A label above the lantern. The owner, and players the server's groups allow, see "Name's grave / Right-click to collect"; everyone else sees "Grave". |
 | `collect.reach` | `4.0` | How close `/grave collect` needs you to be, in blocks. |
 | `collect.settle-seconds` | `3` | How long collecting waits after joining or changing world or game mode. |
@@ -102,13 +106,14 @@ The bot tests in `test/` run on fresh Paper servers on 127.0.0.1, with mineflaye
 | `rules.mjs` | Strangers can't open, collect or break a grave, and with no Posse installed they aren't told whose it is. Friend access: one grave only, expiry and revoke. Several graves per player. Five players dying in the same tick. A grave in an unloaded chunk. `keep_inventory`, Curse of Vanishing, dying during a logout, logging out on the death screen and during a collection. |
 | `crash.mjs` | A clean restart. `kill -9` at 18 timings around a death and a collection, plus 8 around a half-finished one. A halt at each exact point where a grave and a player's save briefly disagree. A truncated file and a garbage file. |
 | `mvinv.mjs` | Multiverse-Inventories groups, the settle wait, and a grave moved into another group. |
+| `post.mjs` | The post and sparkles (0.4). A grave made by 0.3.1 loads unchanged and gains a post. The post stands exactly under the raised lantern, and a stranger sees it but not the owner's glowing copy. Sparkles reach a player nearby and not one 60 blocks off, and each switch turns its part off and on. A mob can't ride the post or the click box. A command that moves or kills the post, a piston at post height, a wind charge and flowing water all leave it in place. A ceiling built over it lowers the lantern, and it rises again when the ceiling goes. Graves in a crawl space, under water, beside lava and with the floor taken away are made and collected in full. Set `LG_TEST_OLD_JAR` to a 0.3.1 jar for the upgrade check. |
 | `griefprevention.mjs` | GriefPrevention 16.18.7 on 26.1.2 and 26.2, 16.18.8 on 26.3, with made-up claims. A death inside someone else's claim, on its edge, in your own claim and in the wilderness: the grave lands where you died, only you can collect it (not the claim's owner, nor someone they trust), and the light block goes in and comes out. |
 
 Results are in [docs/test-results.md](docs/test-results.md).
 
 What the bots can't show:
 
-- **How it looks.** Whether the lantern, its glow and its light are easy to find by day and night, whether the display's full brightness reads as a lit lantern, and whether collecting feels clear. Only a real client can tell.
+- **How it looks.** Whether the lantern, its post, its sparkles, its glow and its light are easy to find by day and night and against snow, whether the display's full brightness reads as a lit lantern, and whether collecting feels clear. Only a real client can tell.
 - **Real movement on 26.3.** There, a 1.21.11 bot behind ViaVersion 5.12.2 is kicked if it moves on its own, so on 26.3 the bots are teleported. On 26.1.2 and 26.2 they really walk. For the same reason, the open-anvil case runs on 26.1.2 and 26.2 only.
 - **Natural void damage right after a dimension change on 26.3.** A bot that has just changed dimension isn't ticked, so there the test kills it below the world with `out_of_world` damage instead. That's the same spot and cause the plugin acts on, and the test prints when it does this.
 - **The real Posse.** `names.mjs` uses a small test-only plugin that carries Posse's name and answers yes for a tagged player and no for anyone else, so the suite can also make it fail, stop and start. Two players it has both tagged can reach each other. It's built separately and never shipped. Posse's own suite checks the label against the real plugin.

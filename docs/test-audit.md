@@ -2,6 +2,19 @@
 
 Kept by this repo's owning session (Minecraft: Plugins Lead), per `~/Code/CLAUDE.md`, "Test self-audits". Newest first.
 
+## 2026-11-29: the post and sparkles (0.4.0)
+
+| Promise | Covered by |
+| --- | --- |
+| **The post can't be broken, moved, ridden or left behind** | bots `post` (moved by command, killed, piston pushing into it, wind charge, flowing water, a mob told to ride it or the click box, nothing left after collecting) and `hazards` (every blast, fire, water, piston, sand, `/kill` and WorldEdit case now requires the post, exactly under the lantern) |
+| **Tight, flooded, lava-side and mid-air graves still work** | bots `post`, each collected in full; unit `LayoutTest` |
+| **A grave from 0.3.1 loads unchanged and gains a post** | bots `post` (made by the 0.3.1 jar, restarted on 0.4.0) and `crash` (restart) |
+| **The sparkles reach only players close enough to see the lantern, and switch off** | bots `post` (near yes, 60 blocks no, `marker.sparkle: false` none) |
+| **A stranger still doesn't see the owner's glowing copy** | bots `post` and `rules` (now expect the lantern and post, two displays) |
+| **Only the owner collects; nothing lost or copied** | unchanged suites; `post` collects every grave it makes and tallies the items |
+
+Gaps skipped: the sparkle's look and the post's look (only a real client can judge), and a sparkle count per Posse group (the sparkle carries no name or owner, so there's nothing for Posse to hide; the lantern itself is already visible to all).
+
 ## 2026-11-26: who is told whose grave it is (0.3.1)
 
 Bug reported against 0.3.0: a refused `/grave collect` or right-click answered "This grave belongs to" and the owner's name to anyone, whatever Posse decided. The label followed Posse; the messages didn't. The owner decided on 2026-11-26 that only a child's circle sees their name on their grave. Every place the plugin reads an owner's name was checked:

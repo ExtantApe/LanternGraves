@@ -38,7 +38,10 @@ async function lanternAt(s, x, y, z, dim = 'overworld') {
   const sel = t => `@e[type=${t},x=${x},y=${y},z=${z},distance=..2.5]`
   const pre = `execute in minecraft:${dim} if entity `
   const n = async t => { const out = await s.ask(pre + sel(t), 350); const m = out.join(' ').match(/count: (\d+)/i); return m ? Number(m[1]) : 0 }
-  return { displays: await n('block_display'), boxes: await n('interaction'), labels: await n('text_display') }
+  // The post must stand exactly under the lantern: same x and z, not knocked aside.
+  const posts = await n('block_display,tag=lanterngraves_post')
+  const postUnder = (await s.ask(`execute in minecraft:${dim} as @e[tag=lanterngraves_lantern,x=${x},y=${y},z=${z},distance=..2.5] at @s if entity @e[tag=lanterngraves_post,distance=..0.05]`, 350)).join(' ')
+  return { displays: await n('block_display'), boxes: await n('interaction'), labels: await n('text_display'), posts, postUnder: /count: [1-9]/i.test(postUnder) }
 }
 
 async function lanternBack(s, g, dim, ms = 4000) {
@@ -46,7 +49,8 @@ async function lanternBack(s, g, dim, ms = 4000) {
   let l
   while (Date.now() < end) {
     l = await lanternAt(s, g.pos[0], g.pos[1], g.pos[2], dim)
-    if (l.displays === 2 && l.boxes === 1) return { ok: true, l }
+    // The lantern, the owner's glowing copy and the post (0.4).
+    if (l.displays === 3 && l.boxes === 1 && l.posts === 1 && l.postUnder) return { ok: true, l }
     await sleep(300)
   }
   return { ok: false, l }
