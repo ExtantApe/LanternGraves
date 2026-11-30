@@ -33,12 +33,22 @@ import java.util.UUID;
 
 /**
  * The lantern over each grave. It's made of entities that are never saved with the world: a lantern
- * everyone sees, a glowing copy only the owner and their friends see (it shows through walls), the
- * owner's name, and an invisible box to right-click. Whenever the grave's chunk is loaded and any of
- * them is missing or has been moved, they're put back. Nothing about a grave is stored in them.
+ * everyone sees on a dark post, a glowing copy only the owner and their friends see (it shows through
+ * walls), the owner's name, and an invisible box to right-click. Whenever the grave's chunk is loaded
+ * and any of them is missing or has been moved, they're put back. Nothing about a grave is stored in
+ * them, and no world block is changed for them, so there's nothing for anyone to break or carry off.
+ *
+ * <p>A few faint sparkles drift around the lantern, sent only to players already close enough to see
+ * it. They carry no name or owner, so they tell nobody more than the lantern does (D231).
  */
 public final class Markers {
     private static final float LANTERN_SCALE = 1.0f;
+    /** The post: a dark oak fence post with nothing to join, which reads as a thin wooden pole. */
+    private static final Material POST = Material.DARK_OAK_FENCE;
+    /** Scoreboard tags on the parts, so commands and tests can tell them apart. Never sent to players. */
+    public static final String TAG_POST = "lanterngraves_post", TAG_LANTERN = "lanterngraves_lantern";
+    /** Sparkles reach players within this many blocks, well inside the lantern's own view range. */
+    static final double SPARKLE_RANGE = 24;
 
     private final Plugin plugin;
     private final GraveService graves;
@@ -47,9 +57,13 @@ public final class Markers {
     private final Map<UUID, Parts> live = new HashMap<>();
 
     /** {@code label} carries the owner's name and {@code anon} just "Grave"; each player sees one of them (D231). */
-    private record Parts(BlockDisplay lantern, BlockDisplay glow, TextDisplay label, TextDisplay anon, Interaction hitbox) {
+    private record Parts(Layout layout, BlockDisplay lantern, BlockDisplay glow, BlockDisplay post,
+                         TextDisplay label, TextDisplay anon, Interaction hitbox) {
         List<Entity> all() {
-            return label == null ? List.of(lantern, glow, hitbox) : List.of(lantern, glow, label, anon, hitbox);
+            List<Entity> l = new java.util.ArrayList<>(List.of(lantern, glow, hitbox));
+            if (post != null) l.add(post);
+            if (label != null) { l.add(label); l.add(anon); }
+            return l;
         }
     }
 
@@ -98,13 +112,15 @@ public final class Markers {
         World w = Bukkit.getWorld(g.world());
         if (w == null || !w.isChunkLoaded(g.blockX() >> 4, g.blockZ() >> 4)) return;
         Parts p = live.get(g.id());
-        if (p == null || p.all().stream().anyMatch(e -> !e.isValid())) {
+        Location base = base(g, w);
+        Layout layout = layout(base, w);
+        if (p == null || !p.layout.equals(layout) || p.all().stream().anyMatch(e -> !e.isValid())) {
+            // Missing, killed, or the room around it changed (someone built over it): build it again.
             if (p != null) p.all().forEach(Entity::remove);
-            live.put(g.id(), create(g, w));
+            live.put(g.id(), create(g, w, base, layout));
         } else {
-            Location base = base(g, w);
             for (Entity e : p.all()) {
-                Location want = e == p.label || e == p.anon ? base.clone().add(0, 1.15, 0) : base;
+                Location want = e == p.label || e == p.anon ? base.clone().add(0, layout.label(), 0) : base;
                 if (e.getLocation().distanceSquared(want) > 0.0001) e.teleport(want);
             }
         }
@@ -122,11 +138,22 @@ public final class Markers {
         return new Location(w, g.x(), g.y() + (y - g.blockY()), g.z());
     }
 
-    private Parts create(Grave g, World w) {
-        Location at = base(g, w);
+    /** On a post if the post is on and the blocks the raised lantern would fill are open; low otherwise. */
+    Layout layout(Location base, World w) {
+        if (!settings.post()) return Layout.choose(false, false);
+        int x = base.getBlockX(), z = base.getBlockZ();
+        int from = (int) Math.floor(base.getY() + Layout.LOW_LIFT), to = (int) Math.floor(base.getY() + Layout.reach());
+        boolean room = true;
+        for (int y = Math.max(from, base.getBlockY() + 1); y <= to && room; y++) {
+            room = y < w.getMaxHeight() && w.getBlockAt(x, y, z).isPassable();
+        }
+        return Layout.choose(true, room);
+    }
+
+    private Parts create(Grave g, World w, Location at, Layout layout) {
         Lantern data = (Lantern) Material.LANTERN.createBlockData();
         data.setHanging(false);
-        Transformation t = new Transformation(new Vector3f(-LANTERN_SCALE / 2, 0.15f, -LANTERN_SCALE / 2),
+        Transformation t = new Transformation(new Vector3f(-LANTERN_SCALE / 2, layout.lift(), -LANTERN_SCALE / 2),
                 new AxisAngle4f(), new Vector3f(LANTERN_SCALE), new AxisAngle4f());
         BlockDisplay lantern = w.spawn(at, BlockDisplay.class, d -> {
             d.setBlock(data);
@@ -134,6 +161,17 @@ public final class Markers {
             d.setBrightness(new Display.Brightness(15, 15));
             d.setViewRange(2.0f);
             tag(d, g);
+            d.addScoreboardTag(TAG_LANTERN);
+        });
+        // The post stands from the ground to the lantern's base. It's lit by the world (and the light block),
+        // so it's dark against snow by day and softly lit by the lantern at night. Not in a crawl space.
+        BlockDisplay post = !layout.hasPost() ? null : w.spawn(at, BlockDisplay.class, d -> {
+            d.setBlock(POST.createBlockData());
+            d.setTransformation(new Transformation(new Vector3f(-0.5f, 0f, -0.5f), new AxisAngle4f(),
+                    new Vector3f(1f, layout.post(), 1f), new AxisAngle4f()));
+            d.setViewRange(2.0f);
+            tag(d, g);
+            d.addScoreboardTag(TAG_POST);
         });
         BlockDisplay glow = w.spawn(at, BlockDisplay.class, d -> {
             d.setBlock(data);
@@ -145,7 +183,7 @@ public final class Markers {
             d.setVisibleByDefault(false);
             tag(d, g);
         });
-        TextDisplay label = !settings.label() ? null : w.spawn(at.clone().add(0, 1.15, 0), TextDisplay.class, d -> {
+        TextDisplay label = !settings.label() ? null : w.spawn(at.clone().add(0, layout.label(), 0), TextDisplay.class, d -> {
             d.text(Component.text(g.ownerName() + "'s grave", NamedTextColor.GOLD)
                     .appendNewline().append(Component.text("Right-click to collect", NamedTextColor.GRAY)));
             d.setBillboard(Display.Billboard.CENTER);
@@ -155,7 +193,7 @@ public final class Markers {
             d.setVisibleByDefault(false);
             tag(d, g);
         });
-        TextDisplay anon = label == null ? null : w.spawn(at.clone().add(0, 1.15, 0), TextDisplay.class, d -> {
+        TextDisplay anon = label == null ? null : w.spawn(at.clone().add(0, layout.label(), 0), TextDisplay.class, d -> {
             d.text(Component.text("Grave", NamedTextColor.GOLD));
             d.setBillboard(Display.Billboard.CENTER);
             d.setBrightness(new Display.Brightness(15, 15));
@@ -166,11 +204,11 @@ public final class Markers {
         });
         Interaction hitbox = w.spawn(at, Interaction.class, i -> {
             i.setInteractionWidth(0.8f);
-            i.setInteractionHeight(1.1f);
+            i.setInteractionHeight(layout.hitbox());
             i.setResponsive(true);
             tag(i, g);
         });
-        Parts parts = new Parts(lantern, glow, label, anon, hitbox);
+        Parts parts = new Parts(layout, lantern, glow, post, label, anon, hitbox);
         showGlowTo(g, parts);
         return parts;
     }
@@ -244,11 +282,33 @@ public final class Markers {
     public void tick() {
         for (Grave g : graves.all()) spawn(g);
         refreshViewers(); // grants can run out
+        if (settings.sparkle()) sparkle();
         live.keySet().removeIf(id -> {
             if (graves.get(id) != null) return false;
             live.get(id).all().forEach(Entity::remove);
             return true;
         });
+    }
+
+    /**
+     * One faint glow sparkle near each lantern, once a second, for players within {@link #SPARKLE_RANGE}. Glow
+     * sparkles are drawn at full brightness, so they show at night, and their pale teal shows against snow. With
+     * nobody near a grave this costs one distance check per player in that world.
+     */
+    private void sparkle() {
+        Map<World, List<Player>> players = new HashMap<>();
+        double range2 = SPARKLE_RANGE * SPARKLE_RANGE;
+        for (Parts p : live.values()) {
+            if (!p.lantern.isValid()) continue;
+            Location at = p.lantern.getLocation().add(0, p.layout.lift() + 0.3, 0);
+            List<Player> near = new java.util.ArrayList<>();
+            for (Player pl : players.computeIfAbsent(at.getWorld(), World::getPlayers)) {
+                if (pl.getLocation().distanceSquared(at) <= range2) near.add(pl);
+            }
+            if (near.isEmpty()) continue;
+            new com.destroystokyo.paper.ParticleBuilder(org.bukkit.Particle.GLOW)
+                    .location(at).count(1).offset(0.3, 0.35, 0.3).extra(0).receivers(near).spawn();
+        }
     }
 
     /** On shutdown. The entities would vanish anyway; this just doesn't leave them for a plugin reload. */

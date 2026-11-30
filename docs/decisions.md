@@ -23,3 +23,7 @@ What the owner decided, and when. Don't reopen these without asking.
 - **Releases:** 0.x versions on GitHub Releases as soon as they're good. Modrinth, Hangar and Spigot wait for the owner's own code review.
 - **Public:** the repo goes public with v0.1.0, after the pre-public audit and with the leak check in CI.
 - **Sharing:** `lanterngraves.share` stays allowed for everyone, children included, so a child can let a parent or friend collect a grave they can't reach. Nobody can open another player's grave without the owner's `/grave trust`.
+
+## 2026-11-29
+
+- **A post under the lantern, and a little glow.** The owner asked (relayed by the Head of Games): "Add a post that cannot be broken (or the lantern). Maybe give it a little otherworldly glow to complement the lantern glow? Or just little sparkly sprites or something tasteful". Built for 0.4.0 as a dark oak fence post made of a display entity, like the lantern, so it changes no blocks and is put back within a second if anything removes or moves it. In a one-block-high space the lantern sits low with no post. The glow is one faint glow-squid sparkle a second, sent only to players within 24 blocks, who can already see the lantern; it carries no name, so it shows nothing Posse hides. `marker.post` and `marker.sparkle` turn each off. Waiting on the owner's look in a real client.

@@ -51,7 +51,7 @@ export async function run(s) {
   b = await rejoin(s, 'Birch')
   await at(s, b, 'Birch', 32.5, 30.5)
   await sleep(1500)
-  check('the lantern is back after the restart', markers(b, 'interaction').length === 1 && (await s.count('@e[type=block_display]')) === 2)
+  check('the lantern is back after the restart', markers(b, 'interaction').length === 1 && (await s.count('@e[type=block_display]')) === 3 && (await s.count('@e[tag=lanterngraves_post]')) === 1)
   await sleep(2000)
   await rightClickGrave(b)
   check('the friend collects after the restart, in full', sameTally(k, holdingsTally(await holdings(s, 'Birch'))).ok && graveFiles(s).length === 0)

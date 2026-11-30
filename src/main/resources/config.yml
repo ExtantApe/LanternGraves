@@ -7,6 +7,12 @@ marker:
   light-level: 12
   # The owner's name floats above the lantern.
   label: true
+  # The lantern stands on a dark wooden post. Like the lantern, it's made of display entities, so it
+  # changes no blocks and can't be broken or taken. Where there's no room above (a crawl space), the
+  # lantern sits low with no post. Set false for the low lantern everywhere.
+  post: true
+  # A few faint glow sparkles drift around the lantern, seen only by players within 24 blocks.
+  sparkle: true
 
 collect:
   # How close you must stand to use /grave collect, in blocks. Right-clicking the lantern works

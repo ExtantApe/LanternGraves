@@ -10,7 +10,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import io.papermc.paper.event.entity.EntityKnockbackEvent;
+import org.bukkit.event.entity.EntityMountEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
@@ -111,6 +114,22 @@ public final class GraveListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onDamage(EntityDamageEvent e) {
+        if (markers.ours(e.getEntity())) e.setCancelled(true);
+    }
+
+    /** Nothing sets the lantern or its post alight, rides it or knocks it about. The tick puts back anything moved anyway. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onCombust(EntityCombustEvent e) {
+        if (markers.ours(e.getEntity())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onMount(EntityMountEvent e) {
+        if (markers.ours(e.getMount()) || markers.ours(e.getEntity())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onKnockback(EntityKnockbackEvent e) {
         if (markers.ours(e.getEntity())) e.setCancelled(true);
     }
 

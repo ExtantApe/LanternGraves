@@ -50,7 +50,8 @@ export async function run(s) {
   for (let i = 0; i < 5; i++) { b.attack(box); await sleep(150) }
   await sleep(800)
   check('a stranger hitting the lantern breaks nothing', sameGrave(g1, fileOf(s, g1)) && markers(b, 'interaction').length > 0 && markers(b, 'block_display').length >= 1)
-  check('a stranger only sees the plain lantern, not the owner\'s glowing copy', markers(b, 'block_display').filter(e => e.position.distanceTo(box.position) < 1).length === 1,
+  // Two displays: the plain lantern and its post (0.4). The glowing copy would make three.
+  check('a stranger only sees the plain lantern, not the owner\'s glowing copy', markers(b, 'block_display').filter(e => e.position.distanceTo(box.position) < 1).length === 2,
     markers(b, 'block_display').filter(e => e.position.distanceTo(box.position) < 1).length + ' displays')
 
   // Access to grave 1 only.
