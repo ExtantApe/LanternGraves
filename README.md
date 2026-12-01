@@ -2,7 +2,7 @@
 
 When a player dies, their items and XP go into a grave marked by a lantern, locked to them, until they come back for it. For Paper 26.1 and up.
 
-**Status:** early, version 0.4.0, for Posse 0.11.0. 0.4.0 adds the post and sparkles, and was checked on 2026-11-29 with the `post`, `basic`, `rules`, `hazards` and `crash` suites on Paper 26.3 only. 0.3.1 was checked on 2026-11-26 with the `names`, `rules` and `basic` suites on Paper 26.1.2, 26.2 and 26.3, where `names` uses a stand-in for Posse. The real Posse was last run against 0.3.0, with its own live suite (103/103 on each version). Every test below passed with bots on fresh throwaway Paper servers. No real player has used it yet, and nobody has looked at the lantern, its post or its sparkles in a real game client: whether it's easy to spot by day and by night, and whether collecting feels clear, are still unknown. See [Testing](#testing).
+**Status:** early, version 0.4.0, for Posse 0.11.0. 0.4.0 adds the post and sparkles. All nine bot suites below have passed on Paper 26.1.2, 26.2 and 26.3 (2026-11-29 and 2026-11-30), where `names` uses a stand-in for Posse. The check that a grave made by 0.3.1 survives the upgrade has run on 26.3 only. The real Posse was last run against 0.3.0, with its own live suite (103/103 on each version). Every test below passed with bots on fresh throwaway Paper servers. No real player has used it yet, and nobody has looked at the lantern, its post or its sparkles in a real game client: whether it's easy to spot by day and by night, and whether collecting feels clear, are still unknown. See [Testing](#testing).
 
 ## What it does
 
