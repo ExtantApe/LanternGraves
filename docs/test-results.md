@@ -1,5 +1,25 @@
 # Test results
 
+## 2026-11-29 and 2026-11-30: 0.4.0
+
+Fresh throwaway Paper servers with bots. `post`, `basic`, `rules`, `hazards` and `crash` ran on 26.3 on 2026-11-29. Everything else ran on 2026-11-30.
+
+| Suite | 26.1.2 | 26.2 | 26.3 |
+| --- | --- | --- | --- |
+| basic | 20/20 | 20/20 | 20/20 |
+| extras | 10/10 | 10/10 | 7/7 |
+| hazards | 53/53 | 53/53 | 53/53 |
+| rules | 29/29 | 29/29 | 29/29 |
+| names (stand-in for Posse) | 49/49 | 49/49 | 49/49 |
+| crash | 45/45 | 45/45 | 45/45 |
+| mvinv | 16/16 | 16/16 | 16/16 |
+| griefprevention | 44/44 | 44/44 | 42/42 |
+| post | 40/40 | 40/40 | 45/45 |
+
+`extras` and `griefprevention` have fewer checks on 26.3 because of the bot limits described below. `post` has five fewer on 26.1.2 and 26.2 because the 0.3.1 upgrade check wasn't run there. The real Posse and a real game client weren't part of these runs.
+
+## Earlier runs
+
 Run on 2026-11-07, with the v0.1.0 code, on fresh local Paper servers: 26.1.2 (build 74), 26.2 (build 135) and 26.3 (build 244), each jar checked against Paper's published SHA-256. Each suite gets its own new server, deleted when it's done. The bots are mineflayer clients speaking 1.21.11, reaching 26.x through ViaVersion and ViaBackwards 5.12.2. Every test counts every item, including inside shulker boxes and bundles, before and after.
 
 | Suite | 26.1.2 | 26.2 | 26.3 |
