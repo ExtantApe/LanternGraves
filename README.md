@@ -31,6 +31,24 @@ It changes no blocks except that optional light block, and it uses no NMS. The p
 - **Another plugin's choices:** items another plugin keeps on death stay with the player, and items another plugin adds to the drops go in the grave. Both are tested (`extras.mjs`).
 - **`disabled-worlds`:** no graves there. Items drop as in vanilla.
 
+## Works with
+
+**Requires**
+
+Requires nothing else.
+
+**Works with**
+
+None of these are needed for LanternGraves to work.
+
+- **Multiverse-Inventories**: keeps graves per inventory group.
+- **Posse**: decides who sees whose grave.
+- **Rewild**: keeps a grave's chunk.
+
+**Required by**
+
+Nothing requires it.
+
 ## Install
 
 1. Use Paper 26.1.2 or later, on Java 25.
