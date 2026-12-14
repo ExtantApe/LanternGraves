@@ -147,4 +147,4 @@ More: [decisions](docs/decisions.md), [26.x audit](docs/26x-audit.md), [BlueMapM
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+GPL 3.0 only (GPL-3.0-only). Copyright (C) 2026 EXTANT APE. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Releases before this change were MIT and stay MIT.
