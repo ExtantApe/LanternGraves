@@ -50,6 +50,7 @@ tasks.test {
 tasks.jar {
     archiveBaseName.set("LanternGraves")
     from("LICENSE")
+    from("NOTICE")
 }
 
 // A tiny plugin for the bot tests only (test/), never shipped: it kills a tagged player as they log out.
