@@ -162,7 +162,7 @@ public final class GraveNames {
      */
     public static String trusted(String owner, String which, String length) {
         boolean all = which.equalsIgnoreCase("all");
-        String time = length != null ? " for " + length : "";
+        String time = length != null ? " for " + length : " until they stop";
         if (owner == null) return (all ? "Graves were shared with you" : "A grave was shared with you") + time + ". /grave list";
         return owner + " shared " + (all ? "their graves" : "grave #" + which) + " with you" + time + ". /grave list";
     }

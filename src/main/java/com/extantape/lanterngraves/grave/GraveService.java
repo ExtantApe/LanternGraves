@@ -300,8 +300,8 @@ public final class GraveService {
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!p.isOnline()) return;
             pointAt(p, g);
-            p.sendMessage(Component.text("Your grave is at " + where(g) + ". ", NamedTextColor.GOLD)
-                    .append(Component.text("Click its lantern. /grave", NamedTextColor.YELLOW)));
+            p.sendMessage(Component.text("Your things are safe in a grave at " + where(g) + ". ", NamedTextColor.GOLD)
+                    .append(Component.text("Right-click its lantern. /grave lists your graves.", NamedTextColor.YELLOW)));
         });
     }
 
