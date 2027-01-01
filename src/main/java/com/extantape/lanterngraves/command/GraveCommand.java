@@ -118,7 +118,7 @@ public final class GraveCommand {
         Grave pick = near.stream().filter(g -> g.mayOpen(p.getUniqueId(), now)).findFirst().orElse(null);
         if (pick == null) {
             if (!near.isEmpty()) graves.collect(p, near.getFirst()); // explains whose it is
-            else tell(p, "There's no grave within " + (int) reach + " blocks. /grave list shows where yours are.", NamedTextColor.YELLOW);
+            else tell(p, "No grave nearby. Try /grave list.", NamedTextColor.YELLOW);
             return;
         }
         graves.collect(p, pick);

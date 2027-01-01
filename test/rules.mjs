@@ -57,7 +57,7 @@ export async function run(s) {
   // Access to grave 1 only.
   a.chat('/grave trust Birch 1'); await sleep(800)
   check('the owner is told the friend has access', a.chat_log.some(m => /Birch can collect your grave #1 until you untrust them/.test(m)), a.chat_log.slice(-1)[0])
-  check('the friend is told, with no name', b.chat_log.some(m => /^Someone let you collect one of their graves until/.test(m)) && !afterJoin(b).some(m => /Alder/.test(m)), b.chat_log.slice(-1)[0])
+  check('the friend is told, with no name', b.chat_log.some(m => /^A grave was shared with you\. /.test(m)) && !afterJoin(b).some(m => /Alder/.test(m)), b.chat_log.slice(-1)[0])
   await at(s, b, 'Birch', 122.5, 100.5)
   await rightClickGrave(b)
   check('access to grave 1 doesn\'t open grave 2', sameGrave(g2, fileOf(s, g2)) && b.chat_log.slice(-1)[0] === 'This grave isn\'t yours.', b.chat_log.slice(-1)[0])

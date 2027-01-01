@@ -105,19 +105,22 @@ class NameLeakTest {
 
     @Test
     void theSharingNoticeNamesTheOwnerOnlyWhenPosseAllows() {
-        assertEquals("Tester let you collect their grave #2 for 30 minutes. /grave list shows where.", notice(ALLOW, stranger));
+        assertEquals("Tester shared grave #2 with you for 30 minutes. /grave list", notice(ALLOW, stranger));
         for (GraveNames.Rules rules : new GraveNames.Rules[] {null, REFUSE, BROKEN, OLD}) {
-            assertEquals("Someone let you collect one of their graves for 30 minutes. /grave list shows where.", notice(rules, stranger));
+            assertEquals("A grave was shared with you for 30 minutes. /grave list", notice(rules, stranger));
         }
     }
 
     @Test
     void theSharingNoticeReadsFromTheFriendsSide() {
         // 0.3.0 told the friend "until you untrust them", which is the owner's side of it.
-        assertEquals("Tester let you collect their grave #2 until they stop sharing it. /grave list shows where.", GraveNames.trusted("Tester", "2", null));
-        assertEquals("Tester let you collect their graves until they stop sharing them. /grave list shows where.", GraveNames.trusted("Tester", "all", null));
-        assertEquals("Someone let you collect one of their graves until they stop sharing it. /grave list shows where.", GraveNames.trusted(null, "2", null));
-        assertEquals("Someone let you collect their graves until they stop sharing them. /grave list shows where.", GraveNames.trusted(null, "all", null));
+        assertEquals("Tester shared grave #2 with you. /grave list", GraveNames.trusted("Tester", "2", null));
+        assertEquals("Tester shared their graves with you. /grave list", GraveNames.trusted("Tester", "all", null));
+        assertEquals("A grave was shared with you. /grave list", GraveNames.trusted(null, "2", null));
+        assertEquals("Graves were shared with you. /grave list", GraveNames.trusted(null, "all", null));
+        for (String length : new String[] {null, "2h"}) {
+            for (String which : new String[] {"2", "all"}) assertFalse(GraveNames.trusted("Tester", which, length).contains("untrust"));
+        }
     }
 
     @Test

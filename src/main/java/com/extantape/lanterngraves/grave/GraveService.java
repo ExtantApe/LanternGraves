@@ -300,8 +300,8 @@ public final class GraveService {
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!p.isOnline()) return;
             pointAt(p, g);
-            p.sendMessage(Component.text("Your things are safe in a grave at " + where(g) + ". ", NamedTextColor.GOLD)
-                    .append(Component.text("Right-click its lantern to collect them. /grave lists your graves.", NamedTextColor.YELLOW)));
+            p.sendMessage(Component.text("Your grave is at " + where(g) + ". ", NamedTextColor.GOLD)
+                    .append(Component.text("Click its lantern. /grave", NamedTextColor.YELLOW)));
         });
     }
 
@@ -357,7 +357,7 @@ public final class GraveService {
             return false;
         }
         if (!g.settled()) {
-            tell(c, "This grave is still being saved. Try again in a moment.", NamedTextColor.YELLOW);
+            tell(c, "Grave still saving. Try again.", NamedTextColor.YELLOW);
             return false;
         }
         if (c.isDead() || c.getGameMode() == org.bukkit.GameMode.SPECTATOR) return false;
@@ -401,7 +401,7 @@ public final class GraveService {
         } catch (IOException ex) {
             g.pending(null);
             plugin.getLogger().log(Level.SEVERE, "Couldn't save grave " + g.id() + " before collecting; nothing was moved", ex);
-            tell(c, "The grave couldn't be opened safely, so nothing moved. Tell an admin.", NamedTextColor.RED);
+            tell(c, "Grave not opened; nothing moved. Tell an admin.", NamedTextColor.RED);
             return false;
         }
         CrashPoint.at("collect-written");
@@ -425,7 +425,7 @@ public final class GraveService {
         int count = give.values().stream().mapToInt(ItemStack::getAmount).sum();
         String got = count + " item" + (count == 1 ? "" : "s") + (xp > 0 ? " and " + Xp.levelFor(xp) + " levels of XP" : "");
         if (g.isEmpty()) {
-            tell(c, "Collected " + got + ". The grave is empty and its lantern goes out.", NamedTextColor.GREEN);
+            tell(c, "Collected " + got + ". Grave empty.", NamedTextColor.GREEN);
         } else {
             int left = g.itemCount();
             tell(c, "Collected " + got + ". " + left + " item" + (left == 1 ? " doesn't" : "s don't")
