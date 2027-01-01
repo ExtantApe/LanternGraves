@@ -24,7 +24,7 @@ Bug reported against 0.3.0: a refused `/grave collect` or right-click answered "
 | Refusal on a right-click or `/grave collect` | to anyone | Posse's answer; otherwise "This grave isn't yours." |
 | Refusal after access ran out | to anyone whose access ran out | Posse's answer; otherwise "Your access to this grave has ended." |
 | Shared graves in `/grave list` | to anyone the grave was shared with | Posse's answer; otherwise "a grave shared with you" |
-| The message that a grave was shared | to the player it was shared with | Posse's answer for every grave shared; otherwise "Someone" |
+| The message that a grave was shared | to the player it was shared with | Posse's answer for every grave shared; otherwise "A grave was shared with you" |
 | The label | Posse's answer already | unchanged |
 | `/lanterngraves list`, `move` and their suggestions | admins only | unchanged (owner's decision, 2026-11-26: admins keep seeing names), and now tested for a player who isn't an admin |
 | `/grave trust` suggestions | every online player | with Posse, only players the sender can reach; nobody if Posse gives no answer |

@@ -162,9 +162,9 @@ public final class GraveNames {
      */
     public static String trusted(String owner, String which, String length) {
         boolean all = which.equalsIgnoreCase("all");
-        String time = length != null ? " for " + length : all ? " until they stop sharing them" : " until they stop sharing it";
-        if (owner == null) return "Someone let you collect " + (all ? "their graves" : "one of their graves") + time + ". /grave list shows where.";
-        return owner + " let you collect " + (all ? "their graves" : "their grave #" + which) + time + ". /grave list shows where.";
+        String time = length != null ? " for " + length : "";
+        if (owner == null) return (all ? "Graves were shared with you" : "A grave was shared with you") + time + ". /grave list";
+        return owner + " shared " + (all ? "their graves" : "grave #" + which) + " with you" + time + ". /grave list";
     }
 
     /** The whole rule, testable: the owner yes; no rules no; otherwise the rules' answer, and no if they fail. */
