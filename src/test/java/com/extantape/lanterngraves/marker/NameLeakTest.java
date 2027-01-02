@@ -114,10 +114,10 @@ class NameLeakTest {
     @Test
     void theSharingNoticeReadsFromTheFriendsSide() {
         // 0.3.0 told the friend "until you untrust them", which is the owner's side of it.
-        assertEquals("Tester shared grave #2 with you. /grave list", GraveNames.trusted("Tester", "2", null));
-        assertEquals("Tester shared their graves with you. /grave list", GraveNames.trusted("Tester", "all", null));
-        assertEquals("A grave was shared with you. /grave list", GraveNames.trusted(null, "2", null));
-        assertEquals("Graves were shared with you. /grave list", GraveNames.trusted(null, "all", null));
+        assertEquals("Tester shared grave #2 with you until they stop. /grave list", GraveNames.trusted("Tester", "2", null));
+        assertEquals("Tester shared their graves with you until they stop. /grave list", GraveNames.trusted("Tester", "all", null));
+        assertEquals("A grave was shared with you until they stop. /grave list", GraveNames.trusted(null, "2", null));
+        assertEquals("Graves were shared with you until they stop. /grave list", GraveNames.trusted(null, "all", null));
         for (String length : new String[] {null, "2h"}) {
             for (String which : new String[] {"2", "all"}) assertFalse(GraveNames.trusted("Tester", which, length).contains("untrust"));
         }

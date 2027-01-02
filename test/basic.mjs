@@ -65,7 +65,7 @@ export async function run(s) {
   check('the grave sits where they died', graves[0] && graves[0].pos[0] === 20.5 && graves[0].pos[1] === -60 && graves[0].pos[2] === 20.5, String(graves[0]?.pos))
   await respawned(a)
   await sleep(1500)
-  check('the player is told where the grave is', a.chat_log.some(m => /Your grave is at 20, -60, 20/.test(m)), a.chat_log.slice(-3).join(' | '))
+  check('the player is told where the grave is', a.chat_log.some(m => /safe in a grave at 20, -60, 20/.test(m)), a.chat_log.slice(-3).join(' | '))
   const xpDead = await xpOf(s, 'Alder')
   check('the respawned player has no XP (it is in the grave)', xpDead.levels === 0 && xpDead.points === 0, JSON.stringify(xpDead))
 
